@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="lib/MoonWorks/MoonWorks.csproj" />
+  <Project Path="Pong/Pong.csproj" />
+</Solution>
