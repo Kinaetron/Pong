@@ -1,6 +1,6 @@
 ﻿namespace Pong;
 
-public static class EngineUtils
+public static class GameUtils
 {
     public static string GetHLSLPath(string shaderName) =>
       $"Content/Shaders/HLSL/{shaderName}.hlsl";

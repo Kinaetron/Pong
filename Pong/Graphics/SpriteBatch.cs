@@ -13,7 +13,7 @@ public sealed class SpriteBatch : IDisposable
     private readonly GraphicsDevice _device;
     private readonly GraphicsPipeline _renderPipeline;
     private readonly TransferBuffer _spriteDataTransferBuffer;
-    private Buffer _spriteDataBuffer;
+    private readonly Buffer _spriteDataBuffer;
     private const int MAX_SPRITE_COUNT = 8192;
     Matrix4x4 _camera = Matrix4x4.Identity;
 
@@ -43,7 +43,7 @@ public sealed class SpriteBatch : IDisposable
         var vertShader = ShaderCross.Create(
             device,
             storage,
-            EngineUtils.GetHLSLPath("PullSpriteBatch.vert"),
+            GameUtils.GetHLSLPath("PullSpriteBatch.vert"),
             "main",
             ShaderCross.ShaderFormat.HLSL,
             ShaderStage.Vertex);
@@ -51,7 +51,7 @@ public sealed class SpriteBatch : IDisposable
         var fragShader = ShaderCross.Create(
            device,
            storage,
-           EngineUtils.GetHLSLPath("TexturedQuadColor.frag"),
+           GameUtils.GetHLSLPath("TexturedQuadColor.frag"),
            "main",
            ShaderCross.ShaderFormat.HLSL,
            ShaderStage.Fragment
@@ -118,8 +118,8 @@ public sealed class SpriteBatch : IDisposable
         var uvRect = new Vector4(
           0,
           0,
-          texture.Width,
-          texture.Height);
+          1.0f,
+          1.0f);
 
         if (flipX)
         {
@@ -171,8 +171,7 @@ public sealed class SpriteBatch : IDisposable
     private void UploadInstances(CommandBuffer command)
     {
         var data = _spriteDataTransferBuffer.Map<SpriteInstance>(true);
-        for (int i = 0; i < _count; i++)
-        {
+        for (int i = 0; i < _count; i++) {
             data[i] = _entries[i].Instance;
         }
         _spriteDataTransferBuffer.Unmap();
