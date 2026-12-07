@@ -11,6 +11,7 @@ public sealed class SpriteBatch : IDisposable
 {
     private bool _begun;
     private readonly GraphicsDevice _device;
+    private readonly TitleStorage _titleStorage;
     private readonly GraphicsPipeline _renderPipeline;
     private readonly TransferBuffer _spriteDataTransferBuffer;
     private readonly Buffer _spriteDataBuffer;
@@ -39,6 +40,7 @@ public sealed class SpriteBatch : IDisposable
     public SpriteBatch(GraphicsDevice device, TitleStorage storage, TextureFormat targetFormat)
     {
         _device = device;
+        _titleStorage = storage;
 
         var vertShader = ShaderCross.Create(
             device,
@@ -159,6 +161,18 @@ public sealed class SpriteBatch : IDisposable
         Array.Sort(_entries, 0, _count, EntryComparer);
         UploadInstances(command);
         DrawInstances(command, target);
+    }
+
+    public Texture CreateTexture(string path)
+    {
+        var texturePath = GameUtils.GetTexturePath(path);
+
+        using var uploader = new ResourceUploader(_device);
+        var texture = uploader.CreateTexture2DFromCompressed(_titleStorage, texturePath, TextureUsageFlags.Sampler)
+            ?? throw new FileNotFoundException($"Could not load texture '{texturePath}'");
+
+        uploader.Upload();
+        return texture;
     }
 
     private static readonly IComparer<BatchEntry> EntryComparer =

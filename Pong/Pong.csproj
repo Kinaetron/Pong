@@ -16,6 +16,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\lib\MoonTools.ECS\MoonTools.ECS.csproj" />
     <ProjectReference Include="..\lib\MoonWorks\MoonWorks.csproj" />
   </ItemGroup>
 

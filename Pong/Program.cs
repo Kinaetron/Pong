@@ -6,7 +6,7 @@ internal class Program
 {
     static void Main()
     {
-        var windowCreateInfo = new WindowCreateInfo("Pong", 1920, 1080, ScreenMode.Windowed);
+        var windowCreateInfo = new WindowCreateInfo("Pong", Dimensions.GAME_WIDTH, Dimensions.GAME_HEIGHT, ScreenMode.Windowed);
         var framePacingSettings = FramePacingSettings.CreateLatencyOptimized(60, 60);
 
         var game = new PongGame(
