@@ -35,7 +35,23 @@ public class PongGame : Game
 
         var board = _world.CreateEntity();
         _world.Set(board, new TextureId(_spriteRenderer.CreateTexture("Board.png")));
-        _world.Set(board, new Position(new Vector2(0, 0)));
+        _world.Set(board, new Position(Vector2.Zero));
+        _world.Set(board, new Depth(0));
+        _world.Set(board, new Flip(false));
+
+        var scoreBarId = new TextureId(_spriteRenderer.CreateTexture("ScoreBar.png"));
+
+        var scoreBarLeft = _world.CreateEntity();
+        _world.Set(scoreBarLeft, scoreBarId);
+        _world.Set(scoreBarLeft, new Position(new Vector2(0, 0)));
+        _world.Set(scoreBarLeft, new Depth(1));
+        _world.Set(scoreBarLeft, new Flip(false));
+
+        var scoreBarRight = _world.CreateEntity();
+        _world.Set(scoreBarRight, scoreBarId);
+        _world.Set(scoreBarRight, new Position(new Vector2(461, 0)));
+        _world.Set(scoreBarRight, new Depth(1));
+        _world.Set(scoreBarRight, new Flip(true));
     }
 
     protected override void Step()

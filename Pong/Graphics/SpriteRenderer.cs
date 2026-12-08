@@ -30,6 +30,8 @@ public class SpriteRenderer : Renderer
         _spriteFilter = FilterBuilder
            .Include<TextureId>()
            .Include<Position>()
+           .Include<Depth>()
+           .Include<Flip>()
            .Build();
     }
 
@@ -55,8 +57,10 @@ public class SpriteRenderer : Renderer
             {
                 var textureId = Get<TextureId>(entity).Value;
                 var position = Get<Position>(entity).Value;
+                var depth = Get<Depth>(entity).Value;
+                var flip = Get<Flip>(entity).Value;
 
-                _spriteBatch.Draw(_textureDictionary[textureId], position);
+                _spriteBatch.Draw(_textureDictionary[textureId], position, depth: depth, flipX: flip);
             }
 
             _spriteBatch.End(cmdbuf, swapchainTexture);
