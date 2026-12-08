@@ -1,5 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+	<ItemGroup>
+		<Content Include="Content\**\*.*">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
   <Import Project=".\..\CopyMoonlibs.targets" />
 
   <PropertyGroup>
@@ -10,6 +16,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\lib\MoonTools.ECS\MoonTools.ECS.csproj" />
     <ProjectReference Include="..\lib\MoonWorks\MoonWorks.csproj" />
   </ItemGroup>
 
