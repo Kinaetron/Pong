@@ -146,7 +146,7 @@ public sealed class SpriteBatch : IDisposable
         _count++;
     }
 
-    public void End(CommandBuffer command, Texture target)
+    public void End(CommandBuffer command, Texture target , RenderPass renderPass)
     {
         if (!_begun) {
             throw new InvalidOperationException("End call before Begin.");
@@ -160,7 +160,7 @@ public sealed class SpriteBatch : IDisposable
 
         Array.Sort(_entries, 0, _count, EntryComparer);
         UploadInstances(command);
-        DrawInstances(command, target);
+        DrawInstances(command, target, renderPass);
     }
 
     public Texture CreateTexture(string path)
@@ -196,9 +196,8 @@ public sealed class SpriteBatch : IDisposable
         command.EndCopyPass(copyPass);
     }
 
-    private void DrawInstances(CommandBuffer command, Texture target)
+    private void DrawInstances(CommandBuffer command, Texture target, RenderPass renderPass)
     {
-        var renderPass = command.BeginRenderPass(new ColorTargetInfo(target, LoadOp.Load));
 
         command.PushVertexUniformData(_camera);
         renderPass.BindGraphicsPipeline(_renderPipeline);
@@ -218,8 +217,6 @@ public sealed class SpriteBatch : IDisposable
             renderPass.DrawPrimitives((uint)(end - start) * 6, 1, (uint)start * 6, 0);
             start = end;
         }
-
-        command.EndRenderPass(renderPass);
     }
 
     public void Dispose()

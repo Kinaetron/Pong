@@ -11,8 +11,8 @@ public class PongGame : Game
 {
     private readonly World _world;
     private readonly SpriteBatch _spriteBatch;
+    private readonly TextRenderer _textRenderer;
     private readonly SpriteRenderer _spriteRenderer;
-
     public PongGame(
        AppInfo appInfo,
        WindowCreateInfo windowCreateInfo,
@@ -31,7 +31,8 @@ public class PongGame : Game
             RootTitleStorage, 
             MainWindow.SwapchainFormat);
 
-        _spriteRenderer = new SpriteRenderer(_world, _spriteBatch, GraphicsDevice, MainWindow);
+        _spriteRenderer = new SpriteRenderer(_world, _spriteBatch);
+        _textRenderer = new TextRenderer(_world, GraphicsDevice, RootTitleStorage, MainWindow.SwapchainFormat);
 
         var board = _world.CreateEntity();
         _world.Set(board, new TextureId(_spriteRenderer.CreateTexture("Board.png")));
@@ -65,6 +66,18 @@ public class PongGame : Game
 
     protected override void Draw(double alpha)
     {
-        _spriteRenderer.Render();
+        CommandBuffer commandBuffer = GraphicsDevice.AcquireCommandBuffer();
+        Texture swapchainTexture = commandBuffer.AcquireSwapchainTexture(MainWindow);
+
+        var clear = commandBuffer.BeginRenderPass(new ColorTargetInfo(swapchainTexture, Color.Black));
+
+        if (swapchainTexture is not null) 
+        {
+            _spriteRenderer.Render(commandBuffer, swapchainTexture, clear);
+            _textRenderer.Render(commandBuffer, clear);
+        }
+
+        commandBuffer.EndRenderPass(clear);
+        GraphicsDevice.Submit(commandBuffer);
     }
 }
