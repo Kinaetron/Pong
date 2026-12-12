@@ -3,6 +3,7 @@ using MoonWorks;
 using MoonWorks.Graphics;
 using Pong.Components;
 using Pong.Graphics;
+using Pong.Systems;
 using System.Numerics;
 
 namespace Pong;
@@ -13,6 +14,7 @@ public class PongGame : Game
     private readonly SpriteBatch _spriteBatch;
     private readonly TextRenderer _textRenderer;
     private readonly SpriteRenderer _spriteRenderer;
+    private readonly MatchTimer _matchTimer;
     public PongGame(
        AppInfo appInfo,
        WindowCreateInfo windowCreateInfo,
@@ -34,6 +36,8 @@ public class PongGame : Game
         _spriteRenderer = new SpriteRenderer(_world, _spriteBatch);
         _textRenderer = new TextRenderer(_world, GraphicsDevice, RootTitleStorage, MainWindow.SwapchainFormat);
 
+        _matchTimer = new MatchTimer(_world, _textRenderer);
+
         var board = _world.CreateEntity();
         _world.Set(board, new TextureId(_spriteRenderer.CreateTexture("Board.png")));
         _world.Set(board, new Position(Vector2.Zero));
@@ -53,6 +57,11 @@ public class PongGame : Game
         _world.Set(scoreBarRight, new Position(new Vector2(461, 0)));
         _world.Set(scoreBarRight, new Depth(1));
         _world.Set(scoreBarRight, new Flip(true));
+
+        var matchTime = _world.CreateEntity();
+        _world.Set(matchTime, new MatchTime(TimeSpan.Zero));
+        _world.Set(matchTime, new Position(new Vector2(400, 25)));
+        _world.Set(matchTime, new Text(_textRenderer.RegisterString("0:00"), 40));
     }
 
     protected override void Step()
@@ -61,6 +70,7 @@ public class PongGame : Game
 
     protected override void Update(TimeSpan delta)
     {
+        _matchTimer.Update(delta);
         _world.FinishUpdate();
     }
 
@@ -69,15 +79,16 @@ public class PongGame : Game
         CommandBuffer commandBuffer = GraphicsDevice.AcquireCommandBuffer();
         Texture swapchainTexture = commandBuffer.AcquireSwapchainTexture(MainWindow);
 
-        var clear = commandBuffer.BeginRenderPass(new ColorTargetInfo(swapchainTexture, Color.Black));
+        _textRenderer.Add(commandBuffer);
 
         if (swapchainTexture is not null) 
         {
+            var clear = commandBuffer.BeginRenderPass(new ColorTargetInfo(swapchainTexture, Color.Black));
             _spriteRenderer.Render(commandBuffer, swapchainTexture, clear);
-            _textRenderer.Render(commandBuffer, clear);
+            _textRenderer.Render(clear);
+            commandBuffer.EndRenderPass(clear);
         }
 
-        commandBuffer.EndRenderPass(clear);
         GraphicsDevice.Submit(commandBuffer);
     }
 }

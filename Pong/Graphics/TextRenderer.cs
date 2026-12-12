@@ -11,10 +11,10 @@ namespace Pong.Graphics;
 public class TextRenderer : Renderer
 {
     private int _stringId = 0;
-    private Font _font;
-    private TextBatch _textBatch;
-    private GraphicsPipeline _fontPipeline;
-    private Dictionary<int, string> _stringToID;
+    private readonly Font _font;
+    private readonly TextBatch _textBatch;
+    private readonly GraphicsPipeline _fontPipeline;
+    private readonly Dictionary<int, string> _stringToID;
 
     private MoonTools.ECS.Filter _textFilter;
 
@@ -22,7 +22,7 @@ public class TextRenderer : Renderer
         :base(world)
     {
         _textBatch = new TextBatch(device);
-        _font = Font.Load(device, storage, GameUtils.GetFontPath("Teko-SemiBold.ttf"));
+        _font = Font.Load(device, storage, GameUtils.GetFontPath("SofiaSans.ttf"));
         _stringToID = [];
 
         var fontPipelineCreateInfo = new GraphicsPipelineCreateInfo
@@ -64,7 +64,7 @@ public class TextRenderer : Renderer
         _stringToID[position] = value;
     }
 
-    public void Render(CommandBuffer commandBuffer, RenderPass renderPass)
+    public void Add(CommandBuffer commandBuffer)
     {
         _textBatch.Start();
 
@@ -83,6 +83,10 @@ public class TextRenderer : Renderer
         }
 
         _textBatch.UploadBufferData(commandBuffer);
+    }
+
+    public void Render(RenderPass renderPass)
+    {
         renderPass.BindGraphicsPipeline(_fontPipeline);
         _textBatch.Render(renderPass, GameUtils.GetProjectionMatrix());
     }
