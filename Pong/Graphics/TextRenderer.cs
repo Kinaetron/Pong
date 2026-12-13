@@ -3,6 +3,7 @@ using MoonWorks.Graphics;
 using MoonWorks.Graphics.Font;
 using MoonWorks.Storage;
 using Pong.Components;
+using System.Drawing;
 using System.Numerics;
 using CommandBuffer = MoonWorks.Graphics.CommandBuffer;
 
@@ -72,12 +73,13 @@ public class TextRenderer : Renderer
         {
             var text = Get<Text>(entity);
             var position = Get<Position>(entity).Value;
+
             _textBatch.Add(
                 _font,
                 _stringToID[text.Id],
                 text.Size,
                 Matrix4x4.CreateTranslation(position.X, position.Y, 0),
-                Color.White,
+                text.Color,
                 HorizontalAlignment.Center,
                 VerticalAlignment.Middle);
         }

@@ -61,7 +61,21 @@ public class PongGame : Game
         var matchTime = _world.CreateEntity();
         _world.Set(matchTime, new MatchTime(TimeSpan.Zero));
         _world.Set(matchTime, new Position(new Vector2(400, 25)));
-        _world.Set(matchTime, new Text(_textRenderer.RegisterString("0:00"), 40));
+        _world.Set(matchTime, new Text(_textRenderer.RegisterString("0:00"), 40, Color.White));
+
+        var batLeft = _world.CreateEntity();
+        _world.Set(batLeft, new TextureId(_spriteRenderer.CreateTexture("Computer.png")));
+        _world.Set(batLeft, new Position(new Vector2(50, 175)));
+        _world.Set(batLeft, new Size(new Vector2(17, 120)));
+        _world.Set(batLeft, new Depth(2));
+        _world.Set(batLeft, new Flip(false));
+
+        var batRight = _world.CreateEntity();
+        _world.Set(batRight, new TextureId(_spriteRenderer.CreateTexture("Player.png")));
+        _world.Set(batRight, new Position(new Vector2(750, 175)));
+        _world.Set(batRight, new Size(new Vector2(17, 120)));
+        _world.Set(batRight, new Depth(2));
+        _world.Set(batRight, new Flip(false));
     }
 
     protected override void Step()
