@@ -15,6 +15,8 @@ public class PongGame : Game
     private readonly TextRenderer _textRenderer;
     private readonly SpriteRenderer _spriteRenderer;
     private readonly MatchTimer _matchTimer;
+    private readonly Input _input;
+    private readonly PlayerController _playerController;
     public PongGame(
        AppInfo appInfo,
        WindowCreateInfo windowCreateInfo,
@@ -33,6 +35,8 @@ public class PongGame : Game
             RootTitleStorage, 
             MainWindow.SwapchainFormat);
 
+        _input = new Input(_world, Inputs);
+        _playerController = new PlayerController(_world);
         _spriteRenderer = new SpriteRenderer(_world, _spriteBatch);
         _textRenderer = new TextRenderer(_world, GraphicsDevice, RootTitleStorage, MainWindow.SwapchainFormat);
 
@@ -66,14 +70,17 @@ public class PongGame : Game
         var batLeft = _world.CreateEntity();
         _world.Set(batLeft, new TextureId(_spriteRenderer.CreateTexture("Computer.png")));
         _world.Set(batLeft, new Position(new Vector2(50, 175)));
-        _world.Set(batLeft, new Size(new Vector2(17, 120)));
         _world.Set(batLeft, new Depth(2));
         _world.Set(batLeft, new Flip(false));
 
         var batRight = _world.CreateEntity();
+        _world.Set(batRight, new Player(0));
+        _world.Set(batRight, new InputState());
+        _world.Set(batRight, new Velocity(Vector2.Zero));
+        _world.Set(batRight, new Accerlation(2.0f * Time.TargetFrameRate));
+        _world.Set(batRight, new MaxSpeed(2.0f * Time.TargetFrameRate));
         _world.Set(batRight, new TextureId(_spriteRenderer.CreateTexture("Player.png")));
         _world.Set(batRight, new Position(new Vector2(750, 175)));
-        _world.Set(batRight, new Size(new Vector2(17, 120)));
         _world.Set(batRight, new Depth(2));
         _world.Set(batRight, new Flip(false));
     }
@@ -84,6 +91,8 @@ public class PongGame : Game
 
     protected override void Update(TimeSpan delta)
     {
+        _input.Update(delta);
+        _playerController.Update(delta);
         _matchTimer.Update(delta);
         _world.FinishUpdate();
     }

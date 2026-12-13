@@ -32,3 +32,7 @@ public static class Dimensions
     public const int GAME_HEIGHT = 455;
 }
 
+public static class Time
+{
+    public const float TargetFrameRate = 60.0f;
+}
