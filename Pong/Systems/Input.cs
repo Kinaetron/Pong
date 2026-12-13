@@ -35,8 +35,8 @@ public class Input : MoonTools.ECS.System
         _playerOneKeyboard = new ControlSet();
         _playerOneGamepad  = new ControlSet();
 
-        _playerOneKeyboard.Up = _inputs.Keyboard.Button(KeyCode.Up);
-        _playerOneKeyboard.Down = _inputs.Keyboard.Button(KeyCode.Down);
+        _playerOneKeyboard.Up = _inputs.Keyboard.Button(KeyCode.W);
+        _playerOneKeyboard.Down = _inputs.Keyboard.Button(KeyCode.S);
 
         _playerOneGamepad.Up = _inputs.GetGamepad(0).LeftYUp;
         _playerOneGamepad.Down = _inputs.GetGamepad(0).LeftYDown;

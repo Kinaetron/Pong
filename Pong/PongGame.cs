@@ -70,18 +70,18 @@ public class PongGame : Game
         _world.Set(matchTime, new Text(_textRenderer.RegisterString("0:00"), 40, Color.White));
 
         var batLeft = _world.CreateEntity();
-        _world.Set(batLeft, new TextureId(_spriteRenderer.CreateTexture("Computer.png")));
+        _world.Set(batLeft, new Player(0));
+        _world.Set(batLeft, new InputState());
+        _world.Set(batLeft, new Velocity(Vector2.Zero));
+        _world.Set(batLeft, new Accerlation(5.0f * Time.TargetFrameRate));
+        _world.Set(batLeft, new MaxSpeed(5.0f * Time.TargetFrameRate));
+        _world.Set(batLeft, new TextureId(_spriteRenderer.CreateTexture("Player1.png")));
         _world.Set(batLeft, new Position(new Vector2(50, 175)));
         _world.Set(batLeft, new Depth(2));
         _world.Set(batLeft, new Flip(false));
 
         var batRight = _world.CreateEntity();
-        _world.Set(batRight, new Player(0));
-        _world.Set(batRight, new InputState());
-        _world.Set(batRight, new Velocity(Vector2.Zero));
-        _world.Set(batRight, new Accerlation(5.0f * Time.TargetFrameRate));
-        _world.Set(batRight, new MaxSpeed(5.0f * Time.TargetFrameRate));
-        _world.Set(batRight, new TextureId(_spriteRenderer.CreateTexture("Player.png")));
+        _world.Set(batRight, new TextureId(_spriteRenderer.CreateTexture("Player2.png")));
         _world.Set(batRight, new Position(new Vector2(750, 175)));
         _world.Set(batRight, new Depth(2));
         _world.Set(batRight, new Flip(false));
