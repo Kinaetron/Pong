@@ -38,8 +38,8 @@ public class Input : MoonTools.ECS.System
         _playerOneKeyboard.Up = _inputs.Keyboard.Button(KeyCode.Up);
         _playerOneKeyboard.Down = _inputs.Keyboard.Button(KeyCode.Down);
 
-        _playerOneKeyboard.Up = _inputs.GetGamepad(0).LeftYDown;
-        _playerOneKeyboard.Down = _inputs.GetGamepad(0).LeftYUp;
+        _playerOneGamepad.Up = _inputs.GetGamepad(0).LeftYUp;
+        _playerOneGamepad.Down = _inputs.GetGamepad(0).LeftYDown;
     }
 
     public override void Update(TimeSpan timeSpan)

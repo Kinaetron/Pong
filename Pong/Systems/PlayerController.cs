@@ -37,7 +37,7 @@ public class PlayerController : MoonTools.ECS.System
                 velocity = Vector2.Zero;
             }
 
-            velocity.Y = Math.Min(velocity.Y, maxSpeed);
+            velocity.Y = Math.Clamp(velocity.Y, -maxSpeed, maxSpeed);
             Set(entity, new Velocity(velocity));
         }
     }

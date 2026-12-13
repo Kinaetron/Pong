@@ -17,6 +17,7 @@ public class PongGame : Game
     private readonly MatchTimer _matchTimer;
     private readonly Input _input;
     private readonly PlayerController _playerController;
+    private readonly Motion _motion;
     public PongGame(
        AppInfo appInfo,
        WindowCreateInfo windowCreateInfo,
@@ -37,6 +38,7 @@ public class PongGame : Game
 
         _input = new Input(_world, Inputs);
         _playerController = new PlayerController(_world);
+        _motion = new Motion(_world);
         _spriteRenderer = new SpriteRenderer(_world, _spriteBatch);
         _textRenderer = new TextRenderer(_world, GraphicsDevice, RootTitleStorage, MainWindow.SwapchainFormat);
 
@@ -77,8 +79,8 @@ public class PongGame : Game
         _world.Set(batRight, new Player(0));
         _world.Set(batRight, new InputState());
         _world.Set(batRight, new Velocity(Vector2.Zero));
-        _world.Set(batRight, new Accerlation(2.0f * Time.TargetFrameRate));
-        _world.Set(batRight, new MaxSpeed(2.0f * Time.TargetFrameRate));
+        _world.Set(batRight, new Accerlation(5.0f * Time.TargetFrameRate));
+        _world.Set(batRight, new MaxSpeed(5.0f * Time.TargetFrameRate));
         _world.Set(batRight, new TextureId(_spriteRenderer.CreateTexture("Player.png")));
         _world.Set(batRight, new Position(new Vector2(750, 175)));
         _world.Set(batRight, new Depth(2));
@@ -93,6 +95,7 @@ public class PongGame : Game
     {
         _input.Update(delta);
         _playerController.Update(delta);
+        _motion.Update(delta);
         _matchTimer.Update(delta);
         _world.FinishUpdate();
     }
