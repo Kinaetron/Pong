@@ -79,12 +79,24 @@ public class PongGame : Game
         _world.Set(batLeft, new Position(new Vector2(50, 175)));
         _world.Set(batLeft, new Depth(2));
         _world.Set(batLeft, new Flip(false));
+        _world.Set(batLeft, new Rectangle(0, 0, 17, 120));
+        _world.Set(batLeft, new Solid());
 
         var batRight = _world.CreateEntity();
         _world.Set(batRight, new TextureId(_spriteRenderer.CreateTexture("Player2.png")));
         _world.Set(batRight, new Position(new Vector2(750, 175)));
         _world.Set(batRight, new Depth(2));
         _world.Set(batRight, new Flip(false));
+
+        var topBorder = _world.CreateEntity();
+        _world.Set(topBorder, new Position(Vector2.Zero));
+        _world.Set(topBorder, new Rectangle(0, 0, Dimensions.GAME_WIDTH, 50));
+        _world.Set(topBorder, new Solid());
+
+        var bottomBorder = _world.CreateEntity();
+        _world.Set(bottomBorder, new Position(new Vector2(0, Dimensions.GAME_HEIGHT - 5)));
+        _world.Set(bottomBorder, new Rectangle(0, 0, Dimensions.GAME_WIDTH, 50));
+        _world.Set(bottomBorder, new Solid());
     }
 
     protected override void Step()
