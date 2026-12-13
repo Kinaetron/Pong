@@ -31,7 +31,7 @@ internal class MatchTimer : MoonTools.ECS.System
             _textRenderer.UpdateString(text.Id, matchTime.ToString(@"mm\:ss"));
 
             Set(matchEntity, new MatchTime(matchTime));
-            Set(matchEntity, new Text(text.Id, text.Size));
+            Set(matchEntity, new Text(text.Id, text.Size, text.Color));
         }
     }
 }

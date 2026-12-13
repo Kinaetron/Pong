@@ -15,6 +15,9 @@ public class PongGame : Game
     private readonly TextRenderer _textRenderer;
     private readonly SpriteRenderer _spriteRenderer;
     private readonly MatchTimer _matchTimer;
+    private readonly Input _input;
+    private readonly PlayerController _playerController;
+    private readonly Motion _motion;
     public PongGame(
        AppInfo appInfo,
        WindowCreateInfo windowCreateInfo,
@@ -33,6 +36,9 @@ public class PongGame : Game
             RootTitleStorage, 
             MainWindow.SwapchainFormat);
 
+        _input = new Input(_world, Inputs);
+        _playerController = new PlayerController(_world);
+        _motion = new Motion(_world);
         _spriteRenderer = new SpriteRenderer(_world, _spriteBatch);
         _textRenderer = new TextRenderer(_world, GraphicsDevice, RootTitleStorage, MainWindow.SwapchainFormat);
 
@@ -61,7 +67,24 @@ public class PongGame : Game
         var matchTime = _world.CreateEntity();
         _world.Set(matchTime, new MatchTime(TimeSpan.Zero));
         _world.Set(matchTime, new Position(new Vector2(400, 25)));
-        _world.Set(matchTime, new Text(_textRenderer.RegisterString("0:00"), 40));
+        _world.Set(matchTime, new Text(_textRenderer.RegisterString("0:00"), 40, Color.White));
+
+        var batLeft = _world.CreateEntity();
+        _world.Set(batLeft, new Player(0));
+        _world.Set(batLeft, new InputState());
+        _world.Set(batLeft, new Velocity(Vector2.Zero));
+        _world.Set(batLeft, new Accerlation(5.0f * Time.TargetFrameRate));
+        _world.Set(batLeft, new MaxSpeed(5.0f * Time.TargetFrameRate));
+        _world.Set(batLeft, new TextureId(_spriteRenderer.CreateTexture("Player1.png")));
+        _world.Set(batLeft, new Position(new Vector2(50, 175)));
+        _world.Set(batLeft, new Depth(2));
+        _world.Set(batLeft, new Flip(false));
+
+        var batRight = _world.CreateEntity();
+        _world.Set(batRight, new TextureId(_spriteRenderer.CreateTexture("Player2.png")));
+        _world.Set(batRight, new Position(new Vector2(750, 175)));
+        _world.Set(batRight, new Depth(2));
+        _world.Set(batRight, new Flip(false));
     }
 
     protected override void Step()
@@ -70,6 +93,9 @@ public class PongGame : Game
 
     protected override void Update(TimeSpan delta)
     {
+        _input.Update(delta);
+        _playerController.Update(delta);
+        _motion.Update(delta);
         _matchTimer.Update(delta);
         _world.FinishUpdate();
     }
