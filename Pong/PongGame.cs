@@ -18,7 +18,6 @@ public class PongGame : Game
     private readonly Input _input;
     private readonly PlayerController _playerController;
     private readonly Motion _motion;
-    private readonly System.Random _random;
     public PongGame(
        AppInfo appInfo,
        WindowCreateInfo windowCreateInfo,
@@ -44,8 +43,6 @@ public class PongGame : Game
         _textRenderer = new TextRenderer(_world, GraphicsDevice, RootTitleStorage, MainWindow.SwapchainFormat);
 
         _matchTimer = new MatchTimer(_world, _textRenderer);
-
-        _random = new System.Random();
 
         var board = _world.CreateEntity();
         _world.Set(board, new TextureId(_spriteRenderer.CreateTexture("Board.png")));
@@ -103,12 +100,13 @@ public class PongGame : Game
 
         var ball = _world.CreateEntity();
         _world.Set(ball, new Position(new Vector2(387, 220)));
-        _world.Set(ball, new Velocity(GameUtils.RandomDirection() * 2.0f * Time.TargetFrameRate));
+        _world.Set(ball, new Velocity(GameUtils.RandomDirection() * 3.0f * Time.TargetFrameRate));
         _world.Set(ball, new TextureId(_spriteRenderer.CreateTexture("Ball.png")));
         _world.Set(ball, new Depth(2));
         _world.Set(ball, new Flip(false));
         _world.Set(ball, new Rectangle(0, 0, 30, 30));
         _world.Set(ball, new Solid());
+        _world.Set(ball, new CanBounceOff());
     }
 
     protected override void Step()
