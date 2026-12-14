@@ -79,12 +79,6 @@ public readonly record struct Position
         Y = (int)float.Round(v.Y);
     }
 
-    public Position SetX(int x) =>
-       new(x, _rawPosition.Y);
-
-    public Position SetY(int y) =>
-        new(_rawPosition.X, y);
-
     public static Position operator +(Position a, Vector2 b) =>
       new(a._rawPosition + b);
 
