@@ -1,9 +1,12 @@
-﻿using System.Numerics;
+﻿using MoonWorks.Math;
+using System.Numerics;
 
 namespace Pong;
 
 public static class GameUtils
 {
+    private static readonly Random _random = new();
+
     public static string GetHLSLPath(string shaderName) =>
       $"Content/Shaders/HLSL/{shaderName}.hlsl";
 
@@ -23,6 +26,12 @@ public static class GameUtils
             0.01f,
             1000
         );
+    }
+
+    public static Vector2 RandomDirection()
+    {
+        var randomAngle = _random.NextDouble() * MathHelper.TwoPi;
+        return new Vector2((float)Math.Cos(randomAngle), (float)Math.Sin(randomAngle));
     }
 }
 
