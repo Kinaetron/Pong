@@ -90,10 +90,17 @@ public class PongGame : Game
         _world.Set(batLeft, new Solid());
 
         var batRight = _world.CreateEntity();
+        _world.Set(batRight, new Player(1));
+        _world.Set(batRight, new InputState());
+        _world.Set(batRight, new Velocity(Vector2.Zero));
+        _world.Set(batRight, new Accerlation(5.0f * Time.TargetFrameRate));
+        _world.Set(batRight, new MaxSpeed(5.0f * Time.TargetFrameRate));
         _world.Set(batRight, new TextureId(_spriteRenderer.CreateTexture("Player2.png")));
         _world.Set(batRight, new Position(new Vector2(750, 175)));
         _world.Set(batRight, new Depth(2));
         _world.Set(batRight, new Flip(false));
+        _world.Set(batRight, new Rectangle(0, 0, 17, 120));
+        _world.Set(batRight, new Solid());
 
         var topBorder = _world.CreateEntity();
         _world.Set(topBorder, new Position(Vector2.Zero));
