@@ -12,6 +12,9 @@ public readonly record struct Player(int Index);
 public readonly record struct Accerlation(float Value);
 public readonly record struct MaxSpeed(float Value);
 public readonly record struct Solid();
+public readonly record struct CanBounceOff();
+public readonly record struct Timer(float Value);
+public readonly record struct Freeze();
 public readonly record struct Rectangle(int X, int Y, int Width, int Height)
 {
     public int Left => X;
@@ -77,12 +80,6 @@ public readonly record struct Position
         X = (int)float.Round(v.X);
         Y = (int)float.Round(v.Y);
     }
-
-    public Position SetX(int x) =>
-       new(x, _rawPosition.Y);
-
-    public Position SetY(int y) =>
-        new(_rawPosition.X, y);
 
     public static Position operator +(Position a, Vector2 b) =>
       new(a._rawPosition + b);

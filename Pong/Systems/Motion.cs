@@ -28,12 +28,26 @@ public class Motion : MoonTools.ECS.System
     {
         foreach(var entity in _velocityFilter.Entities)
         {
-            var position = Get<Position>(entity);
+            if(Has<Freeze>(entity)) {
+                continue;
+            }
 
+            var position = Get<Position>(entity);
+            if(Has<CanBounceOff>(entity) && Has<Rectangle>(entity) && Has<Solid>(entity))
+            {
+                var velocity = Get<Velocity>(entity);
+                var (newPosition, hitX, hitY) = SweepTest(entity, (float)delta.TotalSeconds);
+
+                Set(entity, new Velocity(new Vector2(
+                    hitX ? -velocity.X : velocity.X, 
+                    hitY ? -velocity.Y : velocity.Y)));
+
+                Set(entity, newPosition);
+            }
             if (Has<Rectangle>(entity) && Has<Solid>(entity))
             {
                 var result = SweepTest(entity, (float)delta.TotalSeconds);
-                Set(entity, result);
+                Set(entity, result.position);
             }
             else
             {
@@ -45,7 +59,7 @@ public class Motion : MoonTools.ECS.System
         }
     }
 
-    private Position SweepTest(Entity entity, float deltaTime)
+    private (Position position, bool hitX, bool hitY) SweepTest(Entity entity, float deltaTime)
     {
         var velocity = Get<Velocity>(entity);
         var position = Get<Position>(entity);
@@ -59,8 +73,10 @@ public class Motion : MoonTools.ECS.System
 
         int mostRecentValidXPosition = position.X;
         int mostRecentValidYPosition = position.Y;
+        bool hitX = false;
+        bool hitY = false;
 
-        foreach(var x in xEnum)
+        foreach (var x in xEnum)
         {
             var newPostion = new Position(x, position.Y);
             var worldRectangle = rectangle.GetWorldRectangle(newPostion);
@@ -69,7 +85,7 @@ public class Motion : MoonTools.ECS.System
             if (hit && Has<Solid>(other) && Has<Solid>(entity))
             {
                 movement.X = mostRecentValidXPosition - position.X;
-                position = position.SetX(position.X);
+                hitX = true;
                 break;
             }
 
@@ -78,21 +94,21 @@ public class Motion : MoonTools.ECS.System
 
         foreach (var y in yEnum)
         {
-            var newPostion = new Position(position.X, y);
+            var newPostion = new Position(mostRecentValidXPosition, y);
             var worldRectangle = rectangle.GetWorldRectangle(newPostion);
 
             (var other, var hit) = CheckSolidCollision(entity, worldRectangle);
             if (hit && Has<Solid>(other) && Has<Solid>(entity))
             {
                 movement.Y = mostRecentValidYPosition - position.Y;
-                position = position.SetY(position.Y);
+                hitY = true;
                 break;
             }
 
             mostRecentValidYPosition = y;
         }
 
-        return position + movement;
+        return (position + movement, hitX, hitY);
     }
 
     private (Entity other, bool hit) CheckSolidCollision(Entity otherEntity, Rectangle rectangle)
