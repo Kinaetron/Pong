@@ -107,7 +107,7 @@ public class PongGame : Game
 
         var ball = _world.CreateEntity();
         _world.Set(ball, new Position(new Vector2(387, 220)));
-        _world.Set(ball, new Velocity(ServeDirection(-1) * 3.0f * Time.TargetFrameRate));
+        _world.Set(ball, new Velocity(ServeDirection(_random.Next(2) == 0 ? -1 : 1) * 5.0f * Time.TargetFrameRate));
         _world.Set(ball, new TextureId(_spriteRenderer.CreateTexture("Ball.png")));
         _world.Set(ball, new Depth(2));
         _world.Set(ball, new Flip(false));
