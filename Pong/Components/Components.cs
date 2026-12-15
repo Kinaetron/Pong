@@ -13,6 +13,8 @@ public readonly record struct Accerlation(float Value);
 public readonly record struct MaxSpeed(float Value);
 public readonly record struct Solid();
 public readonly record struct CanBounceOff();
+public readonly record struct Timer(float Value);
+public readonly record struct Freeze();
 public readonly record struct Rectangle(int X, int Y, int Width, int Height)
 {
     public int Left => X;

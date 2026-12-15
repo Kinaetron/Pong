@@ -28,6 +28,10 @@ public class Motion : MoonTools.ECS.System
     {
         foreach(var entity in _velocityFilter.Entities)
         {
+            if(Has<Freeze>(entity)) {
+                continue;
+            }
+
             var position = Get<Position>(entity);
             if(Has<CanBounceOff>(entity) && Has<Rectangle>(entity) && Has<Solid>(entity))
             {

@@ -1,10 +1,13 @@
 ﻿using MoonTools.ECS;
 using MoonWorks;
 using MoonWorks.Graphics;
+using MoonWorks.Math;
 using Pong.Components;
 using Pong.Graphics;
 using Pong.Systems;
 using System.Numerics;
+
+using Timer = Pong.Components.Timer;
 
 namespace Pong;
 
@@ -18,6 +21,8 @@ public class PongGame : Game
     private readonly Input _input;
     private readonly PlayerController _playerController;
     private readonly Motion _motion;
+    private static readonly System.Random _random = new();
+    private readonly Timing _timing;
     public PongGame(
        AppInfo appInfo,
        WindowCreateInfo windowCreateInfo,
@@ -43,6 +48,8 @@ public class PongGame : Game
         _textRenderer = new TextRenderer(_world, GraphicsDevice, RootTitleStorage, MainWindow.SwapchainFormat);
 
         _matchTimer = new MatchTimer(_world, _textRenderer);
+
+        _timing = new Timing(_world);
 
         var board = _world.CreateEntity();
         _world.Set(board, new TextureId(_spriteRenderer.CreateTexture("Board.png")));
@@ -100,13 +107,15 @@ public class PongGame : Game
 
         var ball = _world.CreateEntity();
         _world.Set(ball, new Position(new Vector2(387, 220)));
-        _world.Set(ball, new Velocity(GameUtils.RandomDirection() * 3.0f * Time.TargetFrameRate));
+        _world.Set(ball, new Velocity(ServeDirection(-1) * 3.0f * Time.TargetFrameRate));
         _world.Set(ball, new TextureId(_spriteRenderer.CreateTexture("Ball.png")));
         _world.Set(ball, new Depth(2));
         _world.Set(ball, new Flip(false));
         _world.Set(ball, new Rectangle(0, 0, 30, 30));
         _world.Set(ball, new Solid());
         _world.Set(ball, new CanBounceOff());
+        _world.Set(ball, new Timer(3.0f));
+        _world.Set(ball, new Freeze());
     }
 
     protected override void Step()
@@ -115,6 +124,7 @@ public class PongGame : Game
 
     protected override void Update(TimeSpan delta)
     {
+        _timing.Update(delta);
         _input.Update(delta);
         _playerController.Update(delta);
         _motion.Update(delta);
@@ -138,5 +148,11 @@ public class PongGame : Game
         }
 
         GraphicsDevice.Submit(commandBuffer);
+    }
+
+    public static Vector2 ServeDirection(int side)
+    {
+        float angle = ((float)_random.NextDouble() * 2f - 1f) * MathHelper.PiOver4;
+        return new Vector2(MathF.Cos(angle) * side, MathF.Sin(angle));
     }
 }
