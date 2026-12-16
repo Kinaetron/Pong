@@ -12,9 +12,13 @@ public readonly record struct Player(int Index);
 public readonly record struct Accerlation(float Value);
 public readonly record struct MaxSpeed(float Value);
 public readonly record struct Solid();
-public readonly record struct CanBounceOff();
+public readonly record struct Ball();
 public readonly record struct Timer(float Value);
 public readonly record struct Freeze();
+public readonly record struct DestroyAtSideOfScreen();
+public readonly record struct Score(int Value);
+public readonly record struct HasLeftScore();
+public readonly record struct HasRightScore();
 public readonly record struct Rectangle(int X, int Y, int Width, int Height)
 {
     public int Left => X;
