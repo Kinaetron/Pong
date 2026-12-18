@@ -19,7 +19,7 @@ public class Spawner : Manipulator
         _spriteRenderer = spriteRenderer;
     }
 
-    public Entity BallSpawn()
+    public void BallSpawn()
     {
         var ball = CreateEntity();
         Set(ball, new Ball());
@@ -32,9 +32,6 @@ public class Spawner : Manipulator
         Set(ball, new Solid());
         Set(ball, new Timer(3.0f));
         Set(ball, new Freeze());
-        Set(ball, new DestroyAtSideOfScreen());
-
-        return ball;
     }
 
     private Vector2 ServeDirection(int side)
