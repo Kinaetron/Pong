@@ -10,19 +10,17 @@ namespace Pong.Graphics;
 
 public class TextRenderer : Renderer
 {
-    private int _stringId = 0;
     private readonly Font _font;
     private readonly TextBatch _textBatch;
     private readonly GraphicsPipeline _fontPipeline;
-    private readonly Dictionary<int, string> _stringToID;
-    private readonly MoonTools.ECS.Filter _textFilter;
+    private readonly MoonTools.ECS.Filter _matchTimeFilter;
+    private readonly MoonTools.ECS.Filter _scoreFilter;
 
     public TextRenderer(World world, GraphicsDevice device, TitleStorage storage, TextureFormat format)
         :base(world)
     {
         _textBatch = new TextBatch(device);
         _font = Font.Load(device, storage, GameUtils.GetFontPath("SofiaSans.ttf"));
-        _stringToID = [];
 
         var fontPipelineCreateInfo = new GraphicsPipelineCreateInfo
         {
@@ -47,34 +45,48 @@ public class TextRenderer : Renderer
 
         _fontPipeline = GraphicsPipeline.Create(device, fontPipelineCreateInfo);
 
-        _textFilter = FilterBuilder
+        _matchTimeFilter = FilterBuilder
             .Include<Text>()
+            .Include<MatchTime>()
             .Include<Position>()
             .Build();
-    }
 
-    public int RegisterString(string value)
-    {
-        _stringToID.Add(_stringId, value);
-        return _stringId++;
-    }
-
-    public void UpdateString(int position, string value) {
-        _stringToID[position] = value;
+        _scoreFilter = FilterBuilder
+            .Include<Text>()
+            .Include<Score>()
+            .Include<Position>()
+            .Build();
     }
 
     public void Add(CommandBuffer commandBuffer)
     {
         _textBatch.Start();
 
-        foreach (var entity in _textFilter.Entities)
+        foreach(var timeEntity in _matchTimeFilter.Entities)
         {
-            var text = Get<Text>(entity);
-            var position = Get<Position>(entity).Value;
+            var text = Get<Text>(timeEntity);
+            var position = Get<Position>(timeEntity).Value;
+            var matchTime = Get<MatchTime>(timeEntity);
 
             _textBatch.Add(
                 _font,
-                _stringToID[text.Id],
+                matchTime.Value.ToString(@"mm\:ss"),
+                text.Size,
+                Matrix4x4.CreateTranslation(position.X, position.Y, 0),
+                text.Color,
+                HorizontalAlignment.Center,
+                VerticalAlignment.Middle);
+        }
+
+        foreach(var scoreEntity in _scoreFilter.Entities)
+        {
+            var text = Get<Text>(scoreEntity);
+            var position = Get<Position>(scoreEntity).Value;
+            var score = Get<Score>(scoreEntity);
+
+            _textBatch.Add(
+                _font,
+                score.Value.ToString(),
                 text.Size,
                 Matrix4x4.CreateTranslation(position.X, position.Y, 0),
                 text.Color,

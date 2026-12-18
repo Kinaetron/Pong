@@ -1,6 +1,5 @@
 ﻿using MoonTools.ECS;
 using Pong.Components;
-using Pong.Graphics;
 using System.Numerics;
 
 namespace Pong.Systems;
@@ -10,12 +9,10 @@ public class Motion : MoonTools.ECS.System
     private readonly Filter _solidFilter;
     private readonly Filter _velocityFilter;
     private readonly Filter _outOfBoundsFilter;
-    private readonly TextRenderer _textRenderer;
     private readonly Spawner _spawner;
 
     public Motion(
-        World world, 
-        TextRenderer textRenderer,
+        World world,
         Spawner spawner)
         :base(world)
     {
@@ -35,7 +32,6 @@ public class Motion : MoonTools.ECS.System
             .Build();
 
         _spawner = spawner;
-        _textRenderer = textRenderer;
     }
 
     public override void Update(TimeSpan delta)
@@ -60,7 +56,6 @@ public class Motion : MoonTools.ECS.System
                     var score = Get<Score>(scoreEntity).Value + 1;
                     var text = Get<Text>(scoreEntity);
 
-                    _textRenderer.UpdateString(text.Id, score.ToString());
                     Set(scoreEntity, new Score(score));
 
                     Destroy(entity);
