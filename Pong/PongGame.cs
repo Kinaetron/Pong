@@ -123,9 +123,19 @@ public class PongGame : Game
         _world.Set(bottomBorder, new Rectangle(0, 0, Dimensions.GAME_WIDTH, 50));
         _world.Set(bottomBorder, new Solid());
 
-        var ball = _spawner.BallSpawn();
-        _world.Relate(ball, scoreLeft, new HasLeftScore());
-        _world.Relate(ball, scoreRight, new HasRightScore());
+        var leftBorder = _world.CreateEntity();
+        _world.Set(leftBorder, new Position(new Vector2(-100, 0)));
+        _world.Set(leftBorder, new Rectangle(0, 0, 50, Dimensions.GAME_HEIGHT));
+        _world.Set(leftBorder, new OutOfBounds());
+        _world.Relate(leftBorder, scoreRight, new HasScore());
+
+        var rightBorder = _world.CreateEntity();
+        _world.Set(rightBorder, new Position(new Vector2(Dimensions.GAME_WIDTH + 100, 0)));
+        _world.Set(rightBorder, new Rectangle(0, 0, 50, Dimensions.GAME_HEIGHT));
+        _world.Set(rightBorder, new OutOfBounds());
+        _world.Relate(rightBorder, scoreLeft, new HasScore());
+
+        _spawner.BallSpawn();
     }
 
     protected override void Step()

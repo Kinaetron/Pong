@@ -9,6 +9,7 @@ public class Motion : MoonTools.ECS.System
 {
     private readonly Filter _solidFilter;
     private readonly Filter _velocityFilter;
+    private readonly Filter _outOfBoundsFilter;
     private readonly TextRenderer _textRenderer;
     private readonly Spawner _spawner;
 
@@ -29,12 +30,17 @@ public class Motion : MoonTools.ECS.System
             .Include<Position>()
             .Build();
 
+        _outOfBoundsFilter = FilterBuilder
+            .Include<OutOfBounds>()
+            .Build();
+
         _spawner = spawner;
         _textRenderer = textRenderer;
     }
 
     public override void Update(TimeSpan delta)
     {
+
         foreach(var entity in _velocityFilter.Entities)
         {
             if(Has<Freeze>(entity)) {
@@ -42,13 +48,32 @@ public class Motion : MoonTools.ECS.System
             }
 
             var position = Get<Position>(entity);
-            if(Has<Ball>(entity) && Has<Rectangle>(entity) && Has<Solid>(entity))
+            if (Has<Ball>(entity))
             {
+                var rectangle = Get<Rectangle>(entity);
+                var worldRectangle = rectangle.GetWorldRectangle(position);
+
+                (var other, var hit) = CheckOutOfBoundsCollision(entity, worldRectangle);
+                if (hit)
+                {
+                    var scoreEntity = OutRelationSingleton<HasScore>(other);
+                    var score = Get<Score>(scoreEntity).Value + 1;
+                    var text = Get<Text>(scoreEntity);
+
+                    _textRenderer.UpdateString(text.Id, score.ToString());
+                    Set(scoreEntity, new Score(score));
+
+                    Destroy(entity);
+
+                    _spawner.BallSpawn();
+                    continue;
+                }
+
                 var velocity = Get<Velocity>(entity);
                 var (newPosition, hitX, hitY) = SweepTest(entity, (float)delta.TotalSeconds);
 
                 Set(entity, new Velocity(new Vector2(
-                    hitX ? -velocity.X : velocity.X, 
+                    hitX ? -velocity.X : velocity.X,
                     hitY ? -velocity.Y : velocity.Y)));
 
                 Set(entity, newPosition);
@@ -64,45 +89,6 @@ public class Motion : MoonTools.ECS.System
                 var scaledVelocity = velocity.Value * (float)delta.TotalSeconds;
 
                 Set(entity, position + scaledVelocity);
-            }
-
-            if(Has<DestroyAtSideOfScreen>(entity))
-            {
-                if((position.X > Dimensions.GAME_WIDTH + 20) && HasOutRelation<HasLeftScore>(entity))
-                {
-                    var leftEntity = OutRelationSingleton<HasLeftScore>(entity);
-                    var rightEntity = OutRelationSingleton<HasRightScore>(entity);
-
-                    var score = Get<Score>(leftEntity).Value + 1;
-                    var text = Get<Text>(leftEntity);
-
-                    _textRenderer.UpdateString(text.Id, score.ToString());
-                    Set(leftEntity, new Score(score));
-
-                    Destroy(entity);
-
-                    var newBall = _spawner.BallSpawn();
-                    Relate(newBall, leftEntity, new HasLeftScore());
-                    Relate(newBall, rightEntity, new HasRightScore());
-                }
-
-                if((position.X < -30) && HasOutRelation<HasRightScore>(entity))
-                {
-                    var leftEntity = OutRelationSingleton<HasLeftScore>(entity);
-                    var rightEntity = OutRelationSingleton<HasRightScore>(entity);
-
-                    var score = Get<Score>(rightEntity).Value + 1;
-                    var text = Get<Text>(rightEntity);
-
-                    _textRenderer.UpdateString(text.Id, score.ToString());
-                    Set(rightEntity, new Score(score));
-
-                    Destroy(entity);
-
-                    var newBall = _spawner.BallSpawn();
-                    Relate(newBall, leftEntity, new HasLeftScore());
-                    Relate(newBall, rightEntity, new HasRightScore());
-                }
             }
         }
     }
@@ -159,11 +145,20 @@ public class Motion : MoonTools.ECS.System
         return (position + movement, hitX, hitY);
     }
 
-    private (Entity other, bool hit) CheckSolidCollision(Entity otherEntity, Rectangle rectangle)
+    private (Entity other, bool hit) CheckSolidCollision(Entity otherEntity, Rectangle rectangle) =>
+         CheckCollision(otherEntity, rectangle, _solidFilter.Entities);
+
+    private (Entity other, bool hit) CheckOutOfBoundsCollision(Entity otherEntity, Rectangle rectangle) =>
+         CheckCollision(otherEntity, rectangle, _outOfBoundsFilter.Entities);
+
+    private (Entity other, bool hit) CheckCollision(
+        Entity otherEntity, 
+        Rectangle rectangle, 
+        ReverseSpanEnumerator<Entity> entities)
     {
-        foreach(var entity in _solidFilter.Entities)
+        foreach (var entity in entities)
         {
-            if(entity == otherEntity) {
+            if (entity == otherEntity) {
                 continue;
             }
 
