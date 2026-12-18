@@ -44,13 +44,13 @@ public class PongGame : Game
         _spriteRenderer = new SpriteRenderer(_world, _spriteBatch);
         _textRenderer = new TextRenderer(_world, GraphicsDevice, RootTitleStorage, MainWindow.SwapchainFormat);
 
-        _matchTimer = new MatchTimer(_world, _textRenderer);
+        _matchTimer = new MatchTimer(_world);
 
         _timing = new Timing(_world);
 
         _spawner = new Spawner(_world, _spriteRenderer);
 
-        _motion = new Motion(_world, _textRenderer, _spawner);
+        _motion = new Motion(_world, _spawner);
 
         var board = _world.CreateEntity();
         _world.Set(board, new TextureId(_spriteRenderer.CreateTexture("Board.png")));
@@ -75,16 +75,16 @@ public class PongGame : Game
         var matchTime = _world.CreateEntity();
         _world.Set(matchTime, new MatchTime(TimeSpan.Zero));
         _world.Set(matchTime, new Position(new Vector2(400, 25)));
-        _world.Set(matchTime, new Text(_textRenderer.RegisterString("0:00"), 40, Color.White));
+        _world.Set(matchTime, new Text(40, Color.White));
 
         var scoreLeft = _world.CreateEntity();
         _world.Set(scoreLeft, new Position(new Vector2(250, 25)));
-        _world.Set(scoreLeft, new Text(_textRenderer.RegisterString("0"), 40, Color.White));
+        _world.Set(scoreLeft, new Text(40, Color.White));
         _world.Set(scoreLeft, new Score(0));
 
         var scoreRight = _world.CreateEntity();
         _world.Set(scoreRight, new Position(new Vector2(550, 25)));
-        _world.Set(scoreRight, new Text(_textRenderer.RegisterString("0"), 40, Color.White));
+        _world.Set(scoreRight, new Text(40, Color.White));
         _world.Set(scoreRight, new Score(0));
 
         var batLeft = _world.CreateEntity();
