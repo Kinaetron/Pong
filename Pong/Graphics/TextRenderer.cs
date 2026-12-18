@@ -3,7 +3,6 @@ using MoonWorks.Graphics;
 using MoonWorks.Graphics.Font;
 using MoonWorks.Storage;
 using Pong.Components;
-using System.Drawing;
 using System.Numerics;
 using CommandBuffer = MoonWorks.Graphics.CommandBuffer;
 
@@ -16,8 +15,7 @@ public class TextRenderer : Renderer
     private readonly TextBatch _textBatch;
     private readonly GraphicsPipeline _fontPipeline;
     private readonly Dictionary<int, string> _stringToID;
-
-    private MoonTools.ECS.Filter _textFilter;
+    private readonly MoonTools.ECS.Filter _textFilter;
 
     public TextRenderer(World world, GraphicsDevice device, TitleStorage storage, TextureFormat format)
         :base(world)
@@ -41,7 +39,7 @@ public class TextRenderer : Renderer
                     new ColorTargetDescription
                     {
                         Format = format,
-                        BlendState = ColorTargetBlendState.Opaque
+                        BlendState = ColorTargetBlendState.PremultipliedAlphaBlend
                     }
                 ]
             }
