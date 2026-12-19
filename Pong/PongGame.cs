@@ -19,6 +19,7 @@ public class PongGame : Game
            framePacingSettings,
            ShaderFormat.SPIRV | ShaderFormat.DXIL | ShaderFormat.MSL | ShaderFormat.DXBC)
     {
+        Inputs.Mouse.Hide();
         ShaderCross.Initialize();
 
         _gameplayState = new GameplayState(this);

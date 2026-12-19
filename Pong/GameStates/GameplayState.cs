@@ -20,6 +20,7 @@ public class GameplayState : IGameState
     private readonly Motion _motion;
     private readonly Timing _timing;
     private readonly Spawner _spawner;
+    private readonly ScoreChecking _scoreChecking;
     public GameplayState(PongGame game)
     {
         _game = game;
@@ -39,12 +40,10 @@ public class GameplayState : IGameState
             _game.MainWindow.SwapchainFormat);
 
         _matchTimer = new MatchTimer(_world);
-
         _timing = new Timing(_world);
-
         _spawner = new Spawner(_world, _spriteRenderer);
-
         _motion = new Motion(_world, _spawner);
+        _scoreChecking = new ScoreChecking(_world);
     }
 
     public void Start()
@@ -74,16 +73,6 @@ public class GameplayState : IGameState
         _world.Set(matchTime, new Position(new Vector2(400, 25)));
         _world.Set(matchTime, new Text(40, Color.White));
 
-        var scoreLeft = _world.CreateEntity();
-        _world.Set(scoreLeft, new Position(new Vector2(250, 25)));
-        _world.Set(scoreLeft, new Text(40, Color.White));
-        _world.Set(scoreLeft, new Score(0));
-
-        var scoreRight = _world.CreateEntity();
-        _world.Set(scoreRight, new Position(new Vector2(550, 25)));
-        _world.Set(scoreRight, new Text(40, Color.White));
-        _world.Set(scoreRight, new Score(0));
-
         var batLeft = _world.CreateEntity();
         _world.Set(batLeft, new Player(0));
         _world.Set(batLeft, new InputState());
@@ -109,6 +98,18 @@ public class GameplayState : IGameState
         _world.Set(batRight, new Flip(false));
         _world.Set(batRight, new Rectangle(0, 0, 17, 120));
         _world.Set(batRight, new Solid());
+
+        var scoreLeft = _world.CreateEntity();
+        _world.Set(scoreLeft, new Position(new Vector2(250, 25)));
+        _world.Set(scoreLeft, new Text(40, Color.White));
+        _world.Set(scoreLeft, new Score(0));
+        _world.Relate(scoreLeft, batLeft, new HasBat());
+
+        var scoreRight = _world.CreateEntity();
+        _world.Set(scoreRight, new Position(new Vector2(550, 25)));
+        _world.Set(scoreRight, new Text(40, Color.White));
+        _world.Set(scoreRight, new Score(0));
+        _world.Relate(scoreRight, batRight, new HasBat());
 
         var topBorder = _world.CreateEntity();
         _world.Set(topBorder, new Position(Vector2.Zero));
@@ -142,6 +143,7 @@ public class GameplayState : IGameState
         _playerController.Update(delta);
         _motion.Update(delta);
         _matchTimer.Update(delta);
+        _scoreChecking.Update(delta);
         _world.FinishUpdate();
     }
 
