@@ -2,6 +2,7 @@
 using MoonWorks.Graphics;
 using Pong.Components;
 using Pong.Graphics;
+using Pong.Messages;
 using Pong.Systems;
 using System.Numerics;
 
@@ -144,6 +145,17 @@ public class GameplayState : IGameState
         _motion.Update(delta);
         _matchTimer.Update(delta);
         _scoreChecking.Update(delta);
+
+        if(_world.SomeMessage<EndGame>())
+        {
+            var endGameMessage = _world.ReadMessage<EndGame>();
+
+            _world.FinishUpdate();
+            _world.Dispose();
+            _game.SetState(new EndGameState(_game, endGameMessage.WinnerIndex));
+            return;
+        }
+
         _world.FinishUpdate();
     }
 

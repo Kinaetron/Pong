@@ -32,12 +32,12 @@ public class PongGame : Game
 
     protected override void Update(TimeSpan delta)
     {
-       _gameplayState.Update(delta);
+        _currentState.Update(delta);
     }
 
     protected override void Draw(double alpha)
     {
-        _gameplayState.Draw(alpha);
+        _currentState.Draw(alpha);
     }
 
     public void SetState(IGameState gameState)
