@@ -16,8 +16,9 @@ public readonly record struct Ball();
 public readonly record struct Timer(float Value);
 public readonly record struct Freeze();
 public readonly record struct Score(int Value);
-public readonly record struct HasScore();
 public readonly record struct OutOfBounds();
+public readonly record struct HasScore();
+public readonly record struct HasBat();
 public readonly record struct Rectangle(int X, int Y, int Width, int Height)
 {
     public int Left => X;
