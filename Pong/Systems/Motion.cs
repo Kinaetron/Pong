@@ -54,7 +54,6 @@ public class Motion : MoonTools.ECS.System
                 {
                     var scoreEntity = OutRelationSingleton<HasScore>(other);
                     var score = Get<Score>(scoreEntity).Value + 1;
-                    var text = Get<Text>(scoreEntity);
 
                     Set(scoreEntity, new Score(score));
 
