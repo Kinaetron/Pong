@@ -124,13 +124,13 @@ public class GameplayState : IGameState
 
         var leftBorder = _world.CreateEntity();
         _world.Set(leftBorder, new Position(new Vector2(-100, 0)));
-        _world.Set(leftBorder, new Rectangle(0, 0, 50, Dimensions.GAME_HEIGHT));
+        _world.Set(leftBorder, new Rectangle(0, 0, 50, Dimensions.GAME_HEIGHT + 50));
         _world.Set(leftBorder, new OutOfBounds());
         _world.Relate(leftBorder, scoreRight, new HasScore());
 
         var rightBorder = _world.CreateEntity();
         _world.Set(rightBorder, new Position(new Vector2(Dimensions.GAME_WIDTH + 100, 0)));
-        _world.Set(rightBorder, new Rectangle(0, 0, 50, Dimensions.GAME_HEIGHT));
+        _world.Set(rightBorder, new Rectangle(0, 0, 50, Dimensions.GAME_HEIGHT + 50));
         _world.Set(rightBorder, new OutOfBounds());
         _world.Relate(rightBorder, scoreLeft, new HasScore());
 
