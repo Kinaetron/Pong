@@ -14,6 +14,9 @@ public static class GameUtils
     public static string GetFontPath(string textureName) =>
         $"Content/Fonts/{textureName}";
 
+    public static string GetSoundPath(string soundName) =>
+        $"Content/Sounds/{soundName}";
+
     public static Matrix4x4 GetProjectionMatrix()
     {
         return Matrix4x4.CreateOrthographicOffCenter(

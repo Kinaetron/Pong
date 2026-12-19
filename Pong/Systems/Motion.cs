@@ -1,5 +1,6 @@
 ﻿using MoonTools.ECS;
 using Pong.Components;
+using Pong.Messages;
 using System.Numerics;
 
 namespace Pong.Systems;
@@ -60,6 +61,7 @@ public class Motion : MoonTools.ECS.System
                     Destroy(entity);
 
                     _spawner.BallSpawn();
+                    Send(new PlaySoundMessage(0));
                     continue;
                 }
 
@@ -71,6 +73,10 @@ public class Motion : MoonTools.ECS.System
                     hitY ? -velocity.Y : velocity.Y)));
 
                 Set(entity, newPosition);
+
+                if(hitX || hitY) {
+                    Send(new PlaySoundMessage(1));
+                }
             }
             else if (Has<Rectangle>(entity) && Has<Solid>(entity))
             {

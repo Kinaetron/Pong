@@ -22,6 +22,7 @@ public class GameplayState : IGameState
     private readonly Timing _timing;
     private readonly Spawner _spawner;
     private readonly ScoreChecking _scoreChecking;
+    private readonly Audio _audio;
     public GameplayState(PongGame game)
     {
         _game = game;
@@ -45,6 +46,7 @@ public class GameplayState : IGameState
         _spawner = new Spawner(_world, _spriteRenderer);
         _motion = new Motion(_world, _spawner);
         _scoreChecking = new ScoreChecking(_world);
+        _audio = new Audio(_world, _game.AudioDevice, _game.RootTitleStorage);
     }
 
     public void Start()
@@ -143,6 +145,7 @@ public class GameplayState : IGameState
         _input.Update(delta);
         _playerController.Update(delta);
         _motion.Update(delta);
+        _audio.Update(delta);
         _matchTimer.Update(delta);
         _scoreChecking.Update(delta);
 
